@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>De Grote Jaarafrekening: tv</title>
+<link rel="stylesheet" href="stijl.css">
+<style>
+html { font-size: min(1.25vw, 2.22vh); } /* alles schaalt mee met de tv: 80rem x 45rem */
+body { height: 100vh; overflow: hidden; background: var(--groen); color: #fff; }
+#toneel { position: relative; height: 100%; display: flex; flex-direction: column; padding: 2.4rem 3.2rem 1.4rem; gap: 1.4rem; }
+#toneel > * { min-height: 0; }
+h1 { font-size: 5rem; } h2 { font-size: 2.7rem; }
+p { font-size: 1.6rem; line-height: 1.4; }
+#voet { display: flex; justify-content: space-between; align-items: center; gap: 2rem; font-size: 1.2rem; min-height: 2.8rem; margin-top: auto; }
+#voet button { background: transparent; border: 2px solid currentColor; border-radius: 4px; padding: .4rem 1rem; font-weight: 700; }
+#voet div { display: flex; gap: .8rem; }
+.cursorweg { cursor: none; }
+
+/* De line-up: hoogte is score */
+.muur { position: relative; flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: 1.6rem; padding: 0 5rem;
+  background: repeating-linear-gradient(to top, transparent 0 calc(20% - 2px), var(--lijn) calc(20% - 2px) 20%); border-bottom: .5rem solid var(--map); }
+.maat { position: absolute; left: 0; font-weight: 800; font-size: 1.2rem; transform: translateY(100%); padding-top: .2rem; }
+.verdachte { position: relative; width: 9.4rem; height: var(--h); min-height: 13rem; background: none; padding: 0; transition: height 1.1s cubic-bezier(.3,1.3,.5,1); }
+.verdachte.weg { opacity: .35; }
+.verdachte .hoofd { position: absolute; top: 0; left: 50%; width: 5rem; height: 6rem; margin-left: -2.5rem; border-radius: 48% 48% 46% 46%; background: var(--k); }
+.verdachte .hoed { position: absolute; z-index: 1; top: -3.6rem; left: 50%; width: 3.8rem; height: 4.6rem; margin-left: -1.9rem; rotate: var(--r); transform-origin: 50% 100%; clip-path: polygon(50% 0, 100% 100%, 0 100%); background: repeating-linear-gradient(-20deg, var(--map) 0 .7rem, #fff 0 1.3rem, var(--stempel) 0 2rem); }
+.verdachte .lijf { position: absolute; top: 5.6rem; bottom: 0; left: .7rem; right: .7rem; border-radius: 3.4rem 3.4rem 0 0; background: var(--k); }
+.verdachte .bord { position: absolute; top: 8.2rem; left: -.2rem; right: -.2rem; background: var(--inkt); color: #fff; border: .25rem solid #fff; padding: .5rem .2rem; text-align: center; font-weight: 800; font-size: 1.35rem; line-height: 1.15; overflow-wrap: anywhere; }
+.verdachte .bord small { display: block; font-size: 1.15rem; font-weight: 400; }
+
+.lobby { display: grid; grid-template-columns: 1fr auto; gap: 3rem; align-items: center; }
+.qr { color: var(--inkt); display: flex; gap: 1.6rem; align-items: center; background: #fff; padding: 1rem 1.8rem 1rem 1rem; }
+.qr svg { width: 13rem; height: 13rem; display: block; }
+.qr b { font-size: 1.6rem; display: block; margin-top: .4rem; }
+.let { background: #fff; color: var(--inkt); border-left: .6rem solid var(--stempel); padding: .8rem 1.2rem; font-size: 1.15rem; line-height: 1.4; max-height: 9rem; overflow: auto; flex: none; }
+
+.intro { margin: auto 0; display: grid; gap: 1.6rem; max-width: 62rem; }
+.intro h1 { font-size: 7.5rem; } .intro p { font-size: 2.1rem; }
+
+.zaal { flex: 1; display: grid; grid-template-columns: 1.55fr 1fr; gap: 2.4rem; }
+.bewijs { position: relative; background: var(--map); padding: 1.2rem; display: grid; min-height: 0; min-width: 0; }
+.kader { position: relative; overflow: hidden; background: var(--diep); min-height: 0; }
+.kader img, .kader video, .film img, .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.kant { display: flex; flex-direction: column; gap: 1rem; min-height: 0; }
+.kant h2 { margin-bottom: .4rem; }
+.optie { background: #fff; color: var(--inkt); padding: .85rem 1.1rem; font-size: 1.45rem; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.optie small { display: block; font-size: 1.1rem; font-weight: 400; margin-top: .25rem; }
+.optie.juist { background: var(--map); }
+.uitslag .optie:not(.juist) { opacity: .8; }
+.quote { flex: 1; display: grid; place-content: center; gap: 2.4rem; }
+.quote blockquote { font-family: Slab; font-size: 4.4rem; line-height: 1.15; max-width: 68rem; text-align: center; text-wrap: balance; margin: 0 auto; }
+.quote .rij { display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; }
+.kolommen { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-content: safe center; flex: 1; min-height: 0; }
+.kolommen .optie { font-size: 1.7rem; padding: 1.1rem 1.4rem; }
+.stempel { position: absolute; z-index: 2; left: 50%; bottom: 12%; font: 3.2rem/1.05 Slab; color: var(--stempel); background: #fff; border: .45rem solid; padding: .7rem 1.4rem; text-align: center; max-width: 88%; width: max-content; transform: translateX(-50%) rotate(-5deg); animation: stempel .35s cubic-bezier(.2,1.6,.5,1) both; }
+.quote .stempel { position: static; transform: rotate(-4deg); margin: 0 auto; }
+@keyframes stempel { from { opacity: 0; scale: 2.2; } }
+.regel { background: var(--map); color: var(--inkt); padding: 1.2rem 1.6rem; font-size: 1.9rem; line-height: 1.35; justify-self: start; } .regel b { display: block; font: 2rem/1.2 Slab; }
+.reeks { flex: 1; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1.4rem; }
+.reeks figure { position: relative; background: var(--map); padding: .9rem; min-height: 0; display: flex; flex-direction: column; gap: .7rem; color: var(--inkt); } .reeks .kader { flex: 1; } .reeks .kader img { object-fit: cover; }
+.reeks figcaption { font: 2rem/1.1 Slab; text-align: center; }
+.kant.vol .optie { font-size: 1.25rem; padding: .6rem .9rem; } .kant.vol .optie small { font-size: 1rem; }
+.gevolg { flex: none; background: var(--diep); padding: 1rem 1.2rem; font-size: 1.4rem; line-height: 1.35; }
+.status { display: flex; gap: .6rem; flex-wrap: wrap; }
+.status span { padding: .3rem .8rem; border-radius: 9rem; border: 2px solid #ffffff80; font-weight: 700; }
+.status .ja { background: var(--map); color: var(--inkt); border-color: var(--map); }
+.klok { height: .7rem; background: var(--diep); flex: none; } .klok i { display: block; height: 100%; background: var(--map); transform-origin: left; }
+.film { position: fixed; inset: 0; background: #000; }
+.film > * { transition: opacity .8s; }
+.muur.score { margin-top: 2.8rem; } .kop + .muur { zoom: .7; margin-top: 3.4rem; }
+.slinger { position: fixed; z-index: 1; top: 0; left: 0; right: 0; display: flex; justify-content: space-around; pointer-events: none; border-top: .25rem solid #fff; }
+.slinger i { width: 3.4rem; height: 3.6rem; clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: 50% 0; animation: wapper 2.6s ease-in-out infinite alternate; }
+@keyframes wapper { from { rotate: -7deg; } to { rotate: 7deg; } }
+.metslinger { padding-top: 4.6rem !important; }
+.kop { display: flex; justify-content: space-between; align-items: center; gap: 2rem; } .kop h1 { font-size: 4rem; } .kop .gevolg { font-size: 1.25rem; max-width: 34rem; padding: .7rem 1rem; }
+.aftel { font: 2rem/1.2 Slab; color: var(--map); margin-top: .8rem; }
+#geluid { position: fixed; z-index: 5; left: 50%; top: 45%; transform: translate(-50%, -50%); background: var(--map); color: var(--inkt); font-weight: 800; font-size: 2.2rem; padding: 1.2rem 2rem; border-radius: 4px; }
+.awards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; flex: none; }
+.awards div { background: var(--map); color: var(--inkt); padding: .9rem 1.1rem; font-size: 1.15rem; line-height: 1.3; } .awards h3 { font-size: 1.5rem; margin-bottom: .3rem; }
+@media (prefers-reduced-motion: reduce) { .slinger i { animation: none; } .stempel { animation: none; } .verdachte { transition: none; } }
+</style>
+</head>
+<body>
+<canvas id="vuurwerk" aria-hidden="true"></canvas>
+<div id="toneel"></div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="feest.js"></script>
+<script>
+const toneel = document.querySelector('#toneel');
+const sock = io();
+window.speechSynthesis?.getVoices(); // stemmen laden pas na een eerste vraag ernaar
+let B = null, getekend = '', opruimen = [];
+// maak('div.klas', {eigenschappen}, ...kinderen): tekst gaat altijd als tekst in de pagina, nooit als html.
+function maak(soort, eig, ...kids) {
+  const [tag, ...klas] = soort.split('.');
+  const e = document.createElement(tag);
+  e.className = klas.join(' ');
+  Object.assign(e, eig || {});
+  e.append(...kids.flat().filter((k) => k || k === '0'));
+  return e;
+}
+const VERV = { heeft: 'hebben', antwoordde: 'antwoordden', trapte: 'trapten', zat: 'zaten', schreef: 'schreven', werd: 'werden', kreeg: 'kregen' };
+const meervoud = (z, n) => (n < 2 ? z : z.replace(/^\S+/, (w) => VERV[w] || w));
+const en = (a) => (a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' en ' + a.at(-1));
+const verder = () => B && sock.emit('verder', B.fase);
+
+sock.on('connect', () => sock.emit('tv'));
+sock.on('beeld', (b) => {
+  B = b;
+  const sleutel = [b.fase, b.sleutel].join();
+  if (sleutel !== getekend || ['lobby'].includes(b.fase)) {
+    getekend = sleutel;
+    opruimen.forEach((f) => f()); opruimen = [];
+    window.speechSynthesis?.cancel();
+    feest.vuurwerk(['lobby', 'intro', 'stand', 'finale'].includes(b.fase));
+    if (b.fase === 'finale') feest.confetti(220);
+    if (b.fase === 'uitslag' && b.uitslag.winnaars?.length !== 0) feest.confetti(50);
+    toneel.replaceChildren(...(schermen[b.fase](b)), voet(b));
+    toneel.classList.toggle('metslinger', ['lobby', 'intro'].includes(b.fase));
+    if (['lobby', 'intro'].includes(b.fase)) toneel.append(maak('div.slinger', {}, Array.from({ length: 20 }, (_, i) => maak('i', { style: `background:${['#f4c556', '#f2594b', '#fff', '#45a5f5', '#3cc48d', '#f07bb4'][i % 6]};animation-delay:${-i * .37}s` }))));
+    pasAan();
+  }
+  document.querySelector('.status')?.replaceChildren(...status(b));
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.repeat) return;
+  if (e.code === 'Space' || e.code === 'ArrowRight') { e.preventDefault(); verder(); }
+  if (e.key === 'f') volledig();
+});
+// Lange titels en leugens: verklein de lijst tot alles past.
+function pasAan() {
+  for (const e of document.querySelectorAll('.kant, .kolommen')) {
+    e.style.zoom = 1;
+    for (let z = 1; z > .5 && e.scrollHeight > e.clientHeight + 2; ) e.style.zoom = z -= .05;
+  }
+}
+addEventListener('resize', pasAan); document.fonts?.ready.then(pasAan);
+const volledig = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen());
+let muis; document.addEventListener('mousemove', () => { document.body.classList.remove('cursorweg'); clearTimeout(muis); muis = setTimeout(() => document.body.classList.add('cursorweg'), 2500); });
+
+const LABEL = { volgorde: 'Stop de tijd', lobby: 'Start het spel', intro: 'Begin', vraag: 'Stop de tijd', clip: 'Sla over', leugen: 'Stop de tijd', stemmen: 'Stop de tijd', onthulling: 'Toon de uitslag', uitslag: 'Verder', stand: 'Volgende ronde', finale: 'Speel de aftermovie', aftermovie: 'Terug naar de stand' };
+const status = (b) => b.teller ? [maak('span', { textContent: b.teller })] : ['uitslag', 'stand', 'finale'].includes(b.fase) ? b.gaven.slice(-5).map((g) => maak('span.ja', { textContent: g.mee ? `${g.van} sleept ${g.aan} mee` : `${g.van} geeft ${g.aan} een slok` })) : ['vraag', 'volgorde', 'leugen', 'stemmen'].includes(b.fase) ? b.spelers.filter((s) => s.online).map((s) => maak('span' + (s.klaar ? '.ja' : ''), { textContent: s.naam })) : [];
+function voet(b) {
+  const knoppen = maak('div', {}, maak('button', { textContent: `${LABEL[b.fase]} (spatie)`, onclick: (e) => { e.target.blur(); verder(); } }));
+  if (b.fase === 'lobby') knoppen.append(maak('button', { textContent: 'Test geluid', onclick: (e) => { e.target.blur(); testGeluid(); } }), maak('button', { textContent: 'Volledig scherm (F)', onclick: volledig }));
+  if (b.fase === 'finale') knoppen.append(maak('button', { textContent: 'Speel opnieuw', onclick: () => sock.emit('opnieuw') }));
+  const v = maak('div', { id: 'voet' }, maak('div.status'), knoppen);
+  if (b.fase === 'aftermovie') v.hidden = true;
+  return v;
+}
+
+function lineup(b, metScore) {
+  const max = Math.max(1000, ...b.spelers.map((s) => s.punten));
+  const wie = metScore ? [...b.spelers].sort((x, y) => y.punten - x.punten) : b.spelers;
+  const smal = wie.length > 7 ? `width:${68 / wie.length}rem` : '';
+  const m = maak('div.muur' + (metScore ? '.score' : ''), {}, [100, 80, 60, 40].map((p) => maak('span.maat', { textContent: metScore ? Math.round(max * (p - 40) / 60) : 120 + p, style: `bottom:${p}%` })));
+  for (const s of wie) {
+    // 40% van de muur is nul punten, de bovenste lijn is de hoogste score.
+    const h = metScore ? 40 + 60 * s.punten / max : 62 + (s.naam.length * 7 + s.naam.charCodeAt(0)) % 26;
+    const e = maak((metScore ? 'div' : 'button') + '.verdachte' + (s.online ? '' : '.weg'), {}, maak('span.hoed'), maak('span.hoofd'), maak('span.lijf'), maak('span.bord', {}, s.naam, metScore && maak('small', { textContent: s.punten })));
+    e.style.cssText = `--r:${[-9, 7, -4, 11, -12, 5][b.spelers.findIndex((x) => x.id === s.id) % 6]}deg;--k:${s.kleur};--h:${metScore ? 40 : h}%;${smal}`;
+    if (metScore) setTimeout(() => e.style.setProperty('--h', h + '%'), 60);
+    else { e.title = `Haal ${s.naam} uit het spel`; e.onclick = () => confirm(`${s.naam} uit het spel halen?`) && sock.emit('verwijder', s.id); }
+    m.append(e);
+  }
+  return m;
+}
+function klok(b) {
+  if (!b.rest) return null;
+  const i = maak('i'); i.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: b.rest, fill: 'forwards' });
+  return maak('div.klok', {}, i);
+}
+function gevolgen(b) {
+  const u = b.uitslag; if (!b.instellingen.drinken) return null;
+  const regels = [];
+  if (u.drinkt.length) regels.push(maak('div', {}, `Een slok voor ${en(u.drinkt)}.`));
+  for (const d of u.deeltUit) regels.push(maak('div', {}, `${d.naam} deelt ${d.slokken} ${d.slokken === 1 ? 'slok' : 'slokken'} uit.`));
+  return maak('div.gevolg', {}, regels.length ? regels : 'Niemand drinkt deze keer.');
+}
+const resultaat = (b) => b.uitslag.gekozen.map((k) => maak('div.optie' + (k.juist ? '.juist' : ''), {}, k.tekst,
+  (k.van?.length || k.namen.length) && maak('small', { textContent: [k.van?.length && `${b.ronde.type === 'titel' ? 'Titel' : 'Leugen'} van ${en(k.van)}.`, k.namen.length && `Gekozen door ${en(k.namen)}.`].filter(Boolean).join(' ') })));
+// Chrome speelt pas geluid na een klik of toets op de pagina. Tot dan: stil afspelen en een knop tonen.
+const speel = (v) => v.play().catch((e) => {
+  if (e.name !== 'NotAllowedError' || document.querySelector('#geluid')) return;
+  const aan = () => { v.muted = false; v.play(); knop.remove(); removeEventListener('pointerdown', aan); };
+  const knop = maak('button', { id: 'geluid', textContent: 'Klik hier voor geluid' });
+  v.muted = true; v.play(); document.body.append(knop); addEventListener('pointerdown', aan); opruimen.push(() => { knop.remove(); removeEventListener('pointerdown', aan); });
+});
+let toon;
+function testGeluid() {
+  toon ??= new AudioContext(); toon.resume();
+  [523, 659, 784, 1047].forEach((f, i) => { const o = toon.createOscillator(), g = toon.createGain(), t = toon.currentTime + i * .16; o.frequency.value = f; g.gain.setValueAtTime(.25, t); g.gain.exponentialRampToValueAtTime(.001, t + .5); o.connect(g).connect(toon.destination); o.start(t); o.stop(t + .5); });
+}
+function aftellen() {
+  const n = new Date(), jaar = n.getFullYear() + 1, m = Math.ceil((new Date(jaar, 0, 1) - n) / 60000), d = Math.floor(m / 1440), u = Math.floor(m / 60) % 24;
+  return `Nog ${d ? `${d} ${d === 1 ? 'dag' : 'dagen'} en ` : ''}${u} uur${d ? '' : ` en ${m % 60} min`} tot ${jaar}`;
+}
+setInterval(() => { const e = document.querySelector('.aftel'); if (e) e.textContent = aftellen(); }, 5000);
+
+function beeld(b) { // foto of stille, herhalende video
+  if (!b.vraag.video) return maak('img', { src: b.vraag.url, alt: '' });
+  const v = maak('video', { src: b.vraag.url, loop: true, playsInline: true }); speel(v); opruimen.push(() => v.pause()); return v;
+}
+const metBeeld = (b, ...kant) => maak('div.zaal', {}, maak('div.bewijs', {}, maak('div.kader', {}, beeld(b))), maak('div.kant', {}, ...kant));
+const standRegel = (b) => { const r = b.standRegel; if (!r || !b.instellingen.drinken) return null;
+  return maak('div.gevolg', { style: 'flex:none' }, r.gelijk ? 'Gelijke stand: iedereen drinkt een slok.' : `${en(r.laatste)} ${r.laatste.length > 1 ? 'staan' : 'staat'} laatst en ${r.laatste.length > 1 ? 'drinken' : 'drinkt'}. ${en(r.eerste)} ${r.eerste.length > 1 ? 'delen elk' : 'deelt'} 1 slok uit.`); };
+
+function foto(b, open) {
+  const img = maak('img', { src: b.vraag.url, alt: '' });
+  if (!open) {
+    const [x, y] = b.vraag.focus || [50, 50];
+    const wazig = b.vraag.stijl === 'wazig';
+    // focus is een percentage van de foto zelf, niet van het kader errond
+    const richt = () => {
+      const s = Math.min(img.clientWidth / img.naturalWidth, img.clientHeight / img.naturalHeight), w = img.naturalWidth * s, h = img.naturalHeight * s;
+      if (w) img.style.transformOrigin = `${(img.clientWidth - w) / 2 + w * x / 100}px ${(img.clientHeight - h) / 2 + h * y / 100}px`;
+    };
+    img.onload = richt; addEventListener('resize', richt); opruimen.push(() => removeEventListener('resize', richt));
+    const van = wazig ? { filter: 'blur(5rem)', transform: 'scale(1.1)' } : { filter: 'blur(.3rem)', transform: 'scale(9)' };
+    const a = img.animate([van, { filter: 'blur(0)', transform: 'scale(1)' }], { duration: b.duur * 1000, easing: 'cubic-bezier(.25,.4,.6,1)', fill: 'both' });
+    a.currentTime = b.duur * 1000 - b.rest;
+  }
+  return img;
+}
+
+function leesVoor(b) {
+  if (!b.instellingen.voorlezen || !window.speechSynthesis) return;
+  const z = new SpeechSynthesisUtterance(b.vraag.quote); z.lang = 'nl-BE'; z.rate = .85; z.pitch = .7;
+  const stemmen = speechSynthesis.getVoices(); z.voice = stemmen.find((s) => /nl[-_]BE/i.test(s.lang)) || stemmen.find((s) => /^nl/i.test(s.lang)) || null;
+  speechSynthesis.speak(z);
+}
+const schermen = {
+  lobby: (b) => [
+    maak('div.lobby', {}, maak('div', {}, maak('h1', { textContent: b.titel }), maak('p', { textContent: b.spelers.length ? `${b.spelers.length} ${b.spelers.length === 1 ? 'verdachte' : 'verdachten'} in de rij.` : 'Scan de code om in de rij te gaan staan.' }), maak('div.aftel', { textContent: aftellen() })),
+      maak('div.qr', {}, maak('div', { innerHTML: b.qr }), maak('div', {}, maak('p', { textContent: 'Zelfde wifi, dan naar' }), maak('b', { textContent: b.adres.replace('http://', '') })))),
+    ...(b.waarschuwingen.length ? [maak('div.let', {}, b.waarschuwingen.map((w) => maak('div', { textContent: w })))] : []),
+    lineup(b, false),
+  ],
+  intro: (b) => [maak('div.intro', {}, maak('p', { textContent: `Ronde ${b.ronde.nr} van ${b.ronde.van}` }), maak('h1', { textContent: b.ronde.titel }), maak('p', { textContent: b.ronde.uitleg || '' }), b.ronde.regel && maak('div.regel', {}, maak('b', { textContent: 'Huisregel tot de volgende tussenstand' }), b.ronde.regel))],
+  vraag: (b) => {
+    if (b.ronde.type === 'quote') {
+      leesVoor(b);
+      return [klok(b), maak('div.quote', {}, maak('blockquote', { textContent: `“${b.vraag.quote}”` }), maak('div.rij', {}, b.keuzes.map((k) => maak('div.optie', { textContent: k }))))].filter(Boolean);
+    }
+    return [klok(b), maak('div.zaal', {}, maak('div.bewijs', {}, maak('div.kader', {}, foto(b, false))), maak('div.kant', {}, maak('h2', { textContent: b.vraag.tekst }), b.keuzes.map((k) => maak('div.optie', { textContent: k }))))].filter(Boolean);
+  },
+  clip: (b) => {
+    const v = maak('video', { src: b.vraag.url, playsInline: true, preload: 'auto' });
+    let klaar = false;
+    const stop = () => { if (!klaar && (v.currentTime >= b.vraag.stopOp || v.ended)) { klaar = true; v.pause(); setTimeout(() => B.fase === 'clip' && verder(), 700); } };
+    const t = setInterval(stop, 30); opruimen.push(() => { clearInterval(t); v.pause(); });
+    speel(v);
+    return [maak('div.bewijs', { style: 'flex:1' }, maak('div.kader', {}, v))];
+  },
+  volgorde: (b) => [klok(b), maak('h2', { textContent: b.vraag.tekst || 'Zet deze momenten in de juiste volgorde' }), maak('div.reeks', {}, b.fotos.map((f, i) => maak('figure', {}, maak('div.kader', {}, maak('img', { src: f.url, alt: '' })), maak('figcaption', { textContent: 'ABCDEFGH'[i] }))))],
+  leugen: (b) => {
+    if (b.ronde.type === 'biecht') return [klok(b), maak('div.intro', {}, maak('h1', { textContent: b.vraag.tekst, style: 'font-size:5.4rem' }), maak('p', { textContent: 'Antwoord eerlijk op je gsm. Een paar antwoorden komen anoniem op tv.' }))];
+    if (b.ronde.type === 'titel') return [klok(b), metBeeld(b, maak('h2', { textContent: b.vraag.tekst || 'Geef dit een titel' }), maak('p', { textContent: 'Schrijf op je gsm de grappigste titel. Daarna stemt iedereen.' }))];
+    const v = maak('video', { src: b.vraag.url + '#t=' + b.vraag.stopOp, muted: true, playsInline: true, preload: 'auto' });
+    return [klok(b), maak('div.zaal', {}, maak('div.bewijs', {}, maak('div.kader', {}, v)), maak('div.kant', {}, maak('h2', { textContent: b.vraag.tekst }), maak('p', { textContent: 'Verzin op je gsm een afloop waar de anderen in trappen.' })))];
+  },
+  stemmen: (b) => b.ronde.type === 'biecht' ? (leesVoor(b), [klok(b), maak('h2', { textContent: b.vraag.tekst }), maak('div.quote', {}, maak('blockquote', { textContent: `“${b.vraag.quote}”` }), maak('div.rij', {}, b.keuzes.map((k) => maak('div.optie', { textContent: k }))))]) : b.vraag.url && b.ronde.type !== 'video' ? [klok(b), (() => { const z = metBeeld(b, maak('h2', { textContent: b.vraag.tekst || 'Kies de beste titel' }), ...b.keuzes.map((k) => maak('div.optie', { textContent: k }))); z.lastChild.classList.add('vol'); return z; })()] : [klok(b), maak('h2', { textContent: b.vraag.tekst }), maak('div.kolommen', {}, b.keuzes.map((k) => maak('div.optie', { textContent: k })))],
+  onthulling: (b) => {
+    const v = maak('video', { src: b.vraag.url, playsInline: true, preload: 'auto' });
+    v.onloadedmetadata = () => { v.currentTime = Math.max(0, b.vraag.stopOp - 1); speel(v); };
+    let klaar = false;
+    const einde = () => { if (!klaar && (v.ended || (b.vraag.eindeOp && v.currentTime >= b.vraag.eindeOp))) { klaar = true; v.pause(); setTimeout(() => B.fase === 'onthulling' && verder(), 1200); } };
+    const t = setInterval(einde, 50); opruimen.push(() => { clearInterval(t); v.pause(); });
+    return [maak('div.bewijs', { style: 'flex:1' }, maak('div.kader', {}, v))];
+  },
+  uitslag: (b) => {
+    const st = maak('div.stempel', { textContent: b.antwoord });
+    if (b.ronde.type === 'volgorde') return [maak('h2', { textContent: 'Zo ging het echt' }), maak('div.reeks', {}, b.fotos.map((f) => maak('figure', {}, maak('div.kader', {}, maak('img', { src: f.url, alt: '' })), maak('figcaption', { textContent: f.wanneer || '' })))),
+      maak('p', { textContent: b.uitslag.rijen.map((r) => `${r.naam} ${r.goed}/${b.uitslag.van}`).join(', ') }), gevolgen(b)].filter(Boolean);
+    if (['titel', 'wie', 'gedacht'].includes(b.ronde.type)) {
+      const lijst = resultaat(b).slice(0, 6), g = gevolgen(b);
+      if (!b.vraag.url) return [maak('h2', { textContent: b.vraag.tekst }), maak('div.kolommen.uitslag', {}, lijst), g].filter(Boolean);
+      const z = metBeeld(b, ...(b.ronde.type !== 'titel' ? [maak('h2', { textContent: b.vraag.tekst })] : []), ...lijst, ...(g ? [g] : [])); z.classList.add('uitslag'); z.lastChild.classList.add('vol');
+      if (b.uitslag.winnaars.length === 1) z.firstChild.append(maak('div.stempel', { textContent: b.uitslag.winnaars[0], style: b.uitslag.winnaars[0].length > 30 ? 'font-size:2rem' : '' }));
+      return [z];
+    }
+    const weetje = b.weetje && maak('p', { textContent: b.weetje });
+    if (b.ronde.type === 'foto') return [maak('div.zaal.uitslag', {}, maak('div.bewijs', {}, maak('div.kader', {}, foto(b, true)), st), maak('div.kant', {}, resultaat(b), weetje, gevolgen(b)))];
+    if (b.ronde.type === 'video') return [maak('h2', { textContent: b.vraag.tekst }), maak('div.kolommen.uitslag', {}, resultaat(b)), ...[weetje, gevolgen(b)].filter(Boolean)];
+    return [maak('div.quote.uitslag', {}, maak('blockquote', { textContent: `“${b.vraag.quote}”`, style: 'font-size:3rem' }), st, weetje && maak('p', { textContent: b.weetje, style: 'text-align:center' })), gevolgen(b)].filter(Boolean);
+  },
+  stand: (b) => [maak('h1', { textContent: 'Tussenstand' }), lineup(b, true), standRegel(b)].filter(Boolean),
+  finale: (b) => {
+    const max = Math.max(...b.spelers.map((s) => s.punten)), w = b.spelers.filter((s) => s.punten === max).map((s) => s.naam);
+    return [maak('div.kop', {}, maak('h1', { textContent: w.length > 1 ? `${en(w)} winnen` : `${w[0] || 'Niemand'} wint` }), standRegel(b) || ''), lineup(b, true), maak('div.awards', {}, (b.awards || []).map((a) => maak('div', {}, maak('h3', { textContent: a.titel }), maak('b', { textContent: en(a.namen) }), ` ${meervoud(a.waarom, a.namen.length)}.`)))];
+  },
+  aftermovie: (b) => {
+    const doos = maak('div.film', { onclick: verder });
+    let i = 0, t, weg = false; opruimen.push(() => { weg = true; clearTimeout(t); doos.querySelectorAll('video').forEach((v) => v.pause()); });
+    const volgende = () => {
+      if (weg || !b.films.length) return;
+      const f = b.films[i++ % b.films.length], e = maak(f.video ? 'video' : 'img', { src: f.url, playsInline: true, style: 'opacity:0' });
+      let door = false; const verderop = () => { if (!door) { door = true; volgende(); } };
+      const oud = [...doos.children]; doos.append(e);
+      requestAnimationFrame(() => requestAnimationFrame(() => { e.style.opacity = 1; oud.forEach((o) => { o.style.opacity = 0; o.pause?.(); setTimeout(() => o.remove(), 900); }); }));
+      e.onerror = () => { clearTimeout(t); t = setTimeout(verderop, 500); };
+      if (f.video) { e.onended = verderop; speel(e); } else t = setTimeout(verderop, 4500);
+    };
+    volgende();
+    return [doos];
+  },
+};
+</script>
+</body>
+</html>

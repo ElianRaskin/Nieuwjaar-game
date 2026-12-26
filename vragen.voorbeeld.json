@@ -1,0 +1,121 @@
+{
+  "titel": "De Grote Jaarafrekening",
+  "instellingen": {
+    "drinken": true,
+    "voorlezen": true,
+    "secondenAntwoord": 20,
+    "secondenLeugen": 75,
+    "secondenStemmen": 30,
+    "secondenVolgorde": 45
+  },
+  "vrienden": ["Sam", "Noor", "Lotte", "Jonas"],
+  "rondes": [
+    {
+      "type": "foto",
+      "titel": "Bewijsstuk A",
+      "uitleg": "Een foto wordt langzaam duidelijk. Hoe sneller je juist antwoordt, hoe meer punten. De snelste deelt een slok uit.",
+      "regel": "Wie iemand bij zijn echte naam noemt, drinkt een slok.",
+      "vragen": [
+        {
+          "bestand": "voorbeeld-kamp.png",
+          "stijl": "zoom",
+          "focus": [70, 75],
+          "vraag": "Wat brandt hier?",
+          "opties": ["Een kampvuur", "Een barbecue", "Een fakkel", "Een kaars"],
+          "antwoord": "Een kampvuur",
+          "weetje": "Vervang dit voorbeeld door je eigen foto's in media/."
+        },
+        {
+          "bestand": "voorbeeld-strand.png",
+          "stijl": "wazig",
+          "vraag": "Wat ligt er naast de parasol?",
+          "opties": ["Een strandbal", "Een frisbee", "Een emmertje", "Een schelp"],
+          "antwoord": "Een strandbal"
+        }
+      ]
+    },
+    {
+      "type": "titel",
+      "titel": "Geef het een titel",
+      "uitleg": "Schrijf de grappigste titel bij het beeld. Daarna stemt iedereen. De winnaar deelt een slok uit.",
+      "regel": "Verboden woord: “vakantie”. Wie het zegt, drinkt een slok.",
+      "vragen": [
+        { "bestand": "voorbeeld-sneeuw.png" }
+      ]
+    },
+    {
+      "type": "gedacht",
+      "titel": "Zelfde gedacht",
+      "uitleg": "Je ziet een foto en vier keuzes. Er is geen juist antwoord: kies wat volgens jou de meesten kiezen. Zit je bij de grootste groep, dan krijg je 500 punten. Sta je helemaal alleen, dan drink je een slok.",
+      "regel": "Elke zin die met “ik” begint, kost je een slok.",
+      "vragen": [
+        {
+          "bestand": "voorbeeld-kamp.png",
+          "vraag": "We gaan een weekend kamperen. Wat vergeten we zeker?",
+          "opties": ["De haringen van de tent", "Het eten", "Een zaklamp", "Iemand van de groep"]
+        }
+      ]
+    },
+    {
+      "type": "video",
+      "titel": "Wat gebeurde er daarna?",
+      "uitleg": "De video stopt net te vroeg. Verzin een geloofwaardige afloop. Voor elke persoon die erin trapt, deel je een slok uit, met een maximum van 2.",
+      "regel": "Drinken doe je met je zwakke hand. Betrapt met de andere? Nog een slok.",
+      "vragen": [
+        {
+          "bestand": "voorbeeld-bal.mp4",
+          "stopOp": 3,
+          "vraag": "De video stopt hier. Wat gebeurt er met de bal?",
+          "antwoord": "Vul hier de echte afloop in",
+          "afleiders": ["Hij springt uit beeld", "Hij blijft gewoon liggen"]
+        }
+      ]
+    },
+    {
+      "type": "quote",
+      "titel": "Wie zei het?",
+      "uitleg": "Raad wie deze uitspraak deed.",
+      "regel": "Wie naar zijn gsm kijkt terwijl het niet moet, drinkt een slok.",
+      "vragen": [
+        {
+          "quote": "Nog eentje en dan gaan we naar huis.",
+          "antwoord": "Sam"
+        }
+      ]
+    },
+    {
+      "type": "volgorde",
+      "titel": "Chronologische chaos",
+      "uitleg": "Zet de beelden in de juiste volgorde. Je krijgt 250 punten per juiste plaats. Alles juist? Deel een slok uit.",
+      "regel": "Wie naar zijn gsm kijkt terwijl het niet moet, drinkt een slok.",
+      "vragen": [
+        {
+          "fotos": [
+            { "bestand": "voorbeeld-sneeuw.png", "wanneer": "februari" },
+            { "bestand": "voorbeeld-kamp.png", "wanneer": "mei" },
+            { "bestand": "voorbeeld-strand.png", "wanneer": "augustus" }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "biecht",
+      "titel": "De biecht",
+      "uitleg": "Iedereen antwoordt anoniem. Raad wie het schreef. Raadt minstens de helft het juist, dan drinkt de dader. Anders deelt de dader een slok uit.",
+      "regel": "Wie lacht tijdens het voorlezen, drinkt een slok.",
+      "vragen": [
+        { "vraag": "Wat was jouw domste beslissing van het jaar?" }
+      ]
+    },
+    {
+      "type": "wie",
+      "titel": "De jury beslist",
+      "uitleg": "Stem op een van ons. Wie de meeste stemmen krijgt, drinkt een slok. Stem je mee met de meerderheid, dan krijg je 300 punten.",
+      "regel": "Wie zich verdedigt of “maar” zegt, drinkt een slok.",
+      "vragen": [
+        { "bestand": "voorbeeld-strand.png", "vraag": "Wie verbrandt er als eerste in de zon?" },
+        { "vraag": "Wie ligt er vannacht als eerste te slapen?" }
+      ]
+    }
+  ]
+}

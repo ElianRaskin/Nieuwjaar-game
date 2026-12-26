@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1238">
+<title>De Grote Jaarafrekening</title>
+<link rel="stylesheet" href="stijl.css">
+<style>
+body { background: var(--groen); color: #fff; min-height: 100dvh; display: flex; flex-direction: column; -webkit-text-size-adjust: 100%; touch-action: manipulation; }
+header { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 20px 12px; background: var(--diep); font-weight: 700; }
+header .wie { display: flex; align-items: center; gap: 10px; }
+header i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #fff; }
+main { position: relative; flex: 1; display: flex; flex-direction: column; gap: 16px; padding: 24px 20px calc(28px + env(safe-area-inset-bottom)); width: 100%; max-width: 560px; margin: 0 auto; }
+main.midden { justify-content: center; }
+h1 { font-size: 34px; } h2 { font-size: 26px; }
+p { font-size: 18px; line-height: 1.45; }
+input, textarea { font: 400 20px Brico, system-ui, sans-serif; width: 100%; padding: 16px; border: 0; border-radius: 4px; background: #fff; color: var(--inkt); resize: none; }
+.knop { background: var(--map); color: var(--inkt); font-weight: 800; font-size: 20px; padding: 18px; border-radius: 4px; width: 100%; }
+.keuze { background: #fff; color: var(--inkt); font-weight: 700; font-size: 19px; line-height: 1.25; padding: 16px 18px; min-height: 62px; border-radius: 4px; text-align: left; width: 100%; overflow-wrap: anywhere; }
+.keuze:active, .knop:active { transform: translateY(2px); }
+.keuze.gekozen { background: var(--map); }
+.keuze:disabled:not(.gekozen) { opacity: .45; }
+.fout { background: var(--stempel); padding: 12px 16px; border-radius: 4px; font-weight: 700; }
+.kaart { background: #fff; color: var(--inkt); border-radius: 4px; padding: 20px; display: grid; gap: 10px; }
+.kaart.map { background: var(--map); }
+.tijd { height: 8px; background: var(--diep); } .tijd i { display: block; height: 100%; background: var(--map); transform-origin: left; }
+.namen { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .namen .keuze { min-height: 52px; padding: 12px 14px; background: var(--inkt); color: #fff; }
+.letters { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; } .letters .keuze { min-height: 96px; font: 34px Slab, serif; display: flex; justify-content: space-between; align-items: center; } .letters small { font: 700 18px Brico, sans-serif; }
+#weg { background: var(--stempel); text-align: center; padding: 10px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div id="weg" role="status" hidden>Verbinding weg. We proberen opnieuw…</div>
+<header id="kop" hidden><span class="wie"><i></i><span></span></span><span id="punten"></span></header>
+<div class="tijd" id="tijd" hidden><i></i></div>
+<canvas id="vuurwerk" aria-hidden="true"></canvas>
+<main id="scherm"></main>
+<script src="/socket.io/socket.io.js"></script>
+<script src="feest.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const maak = (tag, klas, tekst) => { const e = document.createElement(tag); if (klas) e.className = klas; if (tekst != null) e.textContent = tekst; return e; };
+const bewaar = { lees(k) { try { return localStorage.getItem(k); } catch { return null; } }, zet(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+// crypto.randomUUID werkt niet via http, dus een eigen id.
+let id = bewaar.lees('id');
+if (!id) { id = Date.now().toString(36) + Math.random().toString(36).slice(2); bewaar.zet('id', id); }
+const sock = io();
+const scherm = $('#scherm');
+let vorige = '';
+
+const toon = (midden, ...delen) => { scherm.className = midden ? 'midden' : ''; scherm.replaceChildren(...delen); };
+const melding = (t) => { scherm.querySelector('.fout')?.remove(); if (t) { const f = maak('p', 'fout', t); f.setAttribute('role', 'alert'); scherm.append(f); } };
+
+function inloggen(fout) {
+  vorige = 'in'; $('#kop').hidden = true; $('#tijd').hidden = true;
+  const f = maak('form'); f.style.cssText = 'display:grid;gap:14px';
+  const l = maak('label', '', 'Je naam'); l.htmlFor = 'naam'; l.style.fontWeight = 700;
+  const i = maak('input'); Object.assign(i, { id: 'naam', maxLength: 14, autocomplete: 'off', value: bewaar.lees('naam') || '' });
+  f.append(l, i, maak('button', 'knop', 'Meld je bij de rechtbank'));
+  f.onsubmit = (e) => { e.preventDefault(); if (!i.value.trim()) return melding('Vul eerst je naam in.'); bewaar.zet('naam', i.value.trim()); doeMee(i.value); };
+  toon(true, maak('h1', '', 'De Grote Jaarafrekening'), maak('p', '', 'Je wordt verwacht als verdachte, getuige én jurylid.'), f);
+  melding(fout);
+}
+function doeMee(naam) { sock.emit('meedoen', { id, naam }, (r) => { if (!r.ok) inloggen(r.fout); }); }
+
+sock.on('connect', () => { $('#weg').hidden = true; doeMee(''); });
+sock.on('disconnect', () => { $('#weg').hidden = false; });
+sock.on('eruit', () => inloggen('Je bent uit het spel gehaald. Je kunt opnieuw meedoen.'));
+// iPhones pauzeren de verbinding als het scherm vergrendelt.
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !sock.connected) sock.connect(); });
+
+function namen(b, mee) {
+  const g = maak('div', 'namen');
+  for (const a of b.anderen) { const k = maak('button', 'keuze', a.naam); k.onclick = () => sock.emit('geef', { aan: a.id, mee }); g.append(k); }
+  return g;
+}
+// Alles rond drinken: jouw straf, wat je kreeg en wat je mag uitdelen.
+function slokken(b, reden) {
+  const d = [];
+  if (b.straf && b.drinken) {
+    const k = maak('div', 'kaart');
+    k.append(maak('h2', '', reden || 'Neem een slok'), maak('p', '', 'Alles mag, ook water.'));
+    if (b.drinken && b.joker && b.anderen.length) {
+      const m = maak('details'); const s = maak('summary', '', 'Medeplichtige inzetten (1 keer per spel)'); s.style.cssText = 'font-weight:700;padding:8px 0;cursor:pointer';
+      const n = namen(b, true); n.style.marginTop = '8px';
+      m.append(s, maak('p', '', 'Wie drinkt met je mee?'), n); k.append(m);
+    }
+    d.push(k);
+  }
+  if (b.drinken && b.gekregen.length) { const k = maak('div', 'kaart'); k.append(...b.gekregen.map((g) => maak('h2', '', g.mee ? `Je bent medeplichtig. Drink mee met ${g.van}.` : `Slok van ${g.van}`))); d.push(k); }
+  if (b.drinken && b.geven && b.anderen.length) { const k = maak('div', 'kaart map'); k.append(maak('h2', '', `Deel ${b.geven} ${b.geven === 1 ? 'slok' : 'slokken'} uit`), namen(b, false)); d.push(k); }
+  if (b.drinken && b.gaf.length) d.push(maak('p', '', b.gaf.map((g) => (g.mee ? `${g.aan} drinkt met je mee.` : `Slok gegeven aan ${g.aan}.`)).join(' ')));
+  return d;
+}
+function volgorde(b) {
+  let rij = [];
+  const g = maak('div', 'letters'), klaar = maak('button', 'knop', 'Volgorde indienen'), opnieuw = maak('button', 'keuze', 'Begin opnieuw');
+  const teken = () => {
+    [...g.children].forEach((e, i) => { const p = rij.indexOf(i); e.classList.toggle('gekozen', p >= 0); e.lastChild.textContent = p < 0 ? '' : p === 0 ? 'eerst' : `${p + 1}e`; });
+    klaar.hidden = rij.length < b.aantal; opnieuw.hidden = !rij.length;
+  };
+  for (let i = 0; i < b.aantal; i++) { const e = maak('button', 'keuze'); e.append(maak('span', '', 'ABCDEFGH'[i]), maak('small')); e.onclick = () => { if (!rij.includes(i)) { rij.push(i); teken(); } }; g.append(e); }
+  opnieuw.onclick = () => { rij = []; teken(); };
+  klaar.onclick = () => sock.emit('volgorde', rij, (r) => melding(r.fout));
+  teken();
+  return [g, klaar, opnieuw];
+}
+
+function keuzes(b, kanaal) {
+  return b.keuzes.map((k) => {
+    const e = maak('button', 'keuze' + (b.gekozen === k.t ? ' gekozen' : ''), k.t + (k.eigen ? (b.soort === 'titel' ? ' (van jou)' : ' (jouw leugen)') : ''));
+    e.disabled = b.klaar || k.eigen;
+    e.onclick = () => sock.emit(kanaal, k.i, (r) => melding(r.fout));
+    return e;
+  });
+}
+
+sock.on('beeld', (b) => {
+  $('#kop').hidden = false; $('#kop i').style.background = b.kleur; $('#kop .wie span').textContent = b.naam;
+  $('#punten').textContent = b.punten + ' punten';
+  // Enkel hertekenen als er voor deze speler iets verandert, anders verdwijnt getypte tekst.
+  const sleutel = JSON.stringify({ ...b, rest: 0 });
+  if (sleutel === vorige) return;
+  vorige = sleutel;
+  scrollTo(0, 0);
+  const balk = $('#tijd'); balk.hidden = !b.rest;
+  if (b.rest) { const i = balk.firstChild; i.getAnimations().forEach((a) => a.cancel()); i.animate([{ transform: 'scaleX(1)' }, { transform: 'scaleX(0)' }], { duration: b.rest, fill: 'forwards' }); }
+  feest.vuurwerk(b.fase === 'lobby' || (b.fase === 'finale' && b.plaats === 1));
+  const kijk = (t) => toon(true, maak('h1', '', 'Kijk naar de tv'), maak('p', '', t));
+
+  switch (b.fase) {
+    case 'lobby': return toon(true, maak('h1', '', `Je staat in de rij, ${b.naam}`), maak('p', '', 'Kijk naar de tv. Het spel begint zodra iedereen er is.'));
+    case 'intro': return kijk('De volgende ronde begint zo.');
+    case 'vraag': return toon(false, maak('h2', '', b.tekst), ...keuzes(b, 'antwoord'), ...(b.klaar ? [maak('p', '', 'Antwoord genoteerd.')] : []));
+    case 'volgorde': return b.klaar ? toon(true, maak('h1', '', b.gekozen.map((i) => 'ABCDEFGH'[i]).join(' ')), maak('p', '', 'Volgorde genoteerd. Wacht op de rest.'))
+      : toon(false, maak('h2', '', b.tekst), maak('p', '', 'Tik op de letters, van het vroegste naar het laatste moment.'), ...volgorde(b));
+    case 'clip': return kijk('Let goed op: de video stopt net te vroeg.');
+    case 'leugen': {
+      const titel = b.soort === 'titel', biecht = b.soort === 'biecht';
+      if (b.klaar) return toon(true, maak('h2', '', biecht ? 'Jouw bekentenis staat genoteerd' : titel ? 'Jouw titel staat genoteerd' : 'Jouw leugen staat genoteerd'), maak('p', '', `“${b.gekozen}”`), maak('p', '', titel || biecht ? 'Wacht op de rest. Niet verklappen.' : 'Wacht op de rest. Pokerface.'));
+      const t = maak('textarea'); t.rows = 3; t.maxLength = 90; t.placeholder = biecht ? 'Jouw bekentenis' : titel ? 'Jouw titel' : 'Verzin een geloofwaardige afloop'; t.setAttribute('aria-label', biecht ? 'Jouw bekentenis' : titel ? 'Jouw titel' : 'Jouw verzonnen afloop');
+      const k = maak('button', 'knop', biecht ? 'Biecht op' : titel ? 'Titel indienen' : 'Leugen indienen');
+      k.onclick = () => sock.emit('leugen', t.value, (r) => melding(r.fout));
+      return toon(false, maak('h2', '', titel ? 'Geef het een titel' : b.tekst), maak('p', '', biecht ? 'Je naam verschijnt niet op tv, tot de onthulling. Je krijgt 200 punten per persoon die fout gokt.' : titel ? 'De grappigste wint. Je krijgt 300 punten per stem.' : 'Schrijf iets wat echt gebeurd kan zijn. Je krijgt 500 punten per persoon die erin trapt.'), t, k);
+    }
+    case 'stemmen': if (b.eigenBiecht) return toon(true, maak('h1', '', 'Dit is jouw bekentenis'), maak('p', '', 'Pokerface. Kijk mee verontwaardigd rond.'));
+      return toon(false, maak('h2', '', b.soort === 'video' ? 'Wat gebeurde er echt?' : b.soort === 'titel' ? 'Kies de beste titel' : b.tekst), ...keuzes(b, 'stem'), ...(b.klaar ? [maak('p', '', 'Stem genoteerd.')] : []));
+    case 'onthulling': return kijk('Hier komt de waarheid.');
+    case 'uitslag': if (b.winst) feest.confetti(60); return toon(true, maak('h1', '', b.winst ? `+${b.winst} punten` : 'Geen punten'), ...slokken(b));
+    default: return toon(true, maak('h1', '', b.plaats === 1 && b.fase !== 'stand' ? 'Je hebt gewonnen!' : `Plaats ${b.plaats}`), maak('p', '', `${b.punten} punten`), ...slokken(b, 'Laatste plaats: drink een slok'));
+  }
+});
+</script>
+</body>
+</html>

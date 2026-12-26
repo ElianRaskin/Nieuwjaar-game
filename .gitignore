@@ -1,0 +1,9 @@
+node_modules
+
+# Eigen vragen en beelden blijven lokaal
+vragen.json
+media/*
+!media/voorbeeld-*
+!media/aftermovie/
+media/aftermovie/*
+!media/aftermovie/LEESMIJ.txt

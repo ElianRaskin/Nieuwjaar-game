@@ -1,0 +1,12 @@
+@font-face { font-family: Slab; src: url(fonts/slab.woff2) format("woff2"); }
+@font-face { font-family: Brico; font-weight: 400; src: url(fonts/bricolage-400.woff2) format("woff2"); }
+@font-face { font-family: Brico; font-weight: 700; src: url(fonts/bricolage-700.woff2) format("woff2"); }
+@font-face { font-family: Brico; font-weight: 800; src: url(fonts/bricolage-800.woff2) format("woff2"); }
+:root { --groen: #1a2260; --diep: #0b1238; --map: #f4c556; --stempel: #c8321f; --lijn: #4a55a8; --inkt: #0b1238; }
+* { box-sizing: border-box; margin: 0; }
+body { font-family: Brico, system-ui, sans-serif; color: var(--inkt); }
+h1, h2, h3 { font-family: Slab, serif; font-weight: 400; line-height: 1.05; text-wrap: balance; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; }
+:focus-visible { outline: 4px solid var(--stempel); outline-offset: 3px; }
+#vuurwerk { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+[hidden] { display: none !important; }
